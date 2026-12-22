@@ -410,14 +410,25 @@ async function sharpen(url) {
   video = v; kick(); wake();
   await nap(120);
   old.remove(); v.id = 'video';
-  for (let i = 0; i < 2; i++) {
+  const light = new Set(decks);
+  while (light.size) {
     while (busy) await nap(50);
-    busy = true;
-    try { await open(decks[1 - deck], url); } finally { busy = false; }
-    const n = next; next = null;
+    const hidden = decks[1 - deck];
+    let n = null;
+    if (light.has(hidden)) {
+      busy = true;
+      try { await open(hidden, url); } finally { busy = false; }
+      light.delete(hidden);
+      n = next; next = null;
+    }
+    /* the one on screen is still light (a loop can bring it back): put the sharp one in front of it */
     if (part && n) cut(n);
-    else if (part && !i) cut(part, clamp(decks[deck].currentTime / decks[deck].duration + (held ? 0 : .012 * part.rate), 0, .99));
-    else if (!i) { deck = 1 - deck; await nap(500); }
+    else if (!light.size) break;
+    else if (part) {
+      const v = decks[deck], p = v.currentTime / v.duration + (held ? 0 : .012 * part.rate);
+      cut(part, !held && (part.to - p) * v.duration / part.rate < 2 ? part.loop : clamp(p, 0, .99));   // about to loop anyway: loop now
+    }
+    else { deck = 1 - deck; await nap(500); }
   }
 }
 async function loadFilm() {
