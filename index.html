@@ -7,9 +7,12 @@
 <meta name="claude:search" content="A cinematic website for Orrane, a fictional luxury hotel of glass suites above a city. It opens on one short photoreal video that plays by itself and then follows your scroll: along a palm-lined street at golden hour, up the face of a glass tower, through sliding glass doors and into a living room beside an infinity pool. It stays full screen with no text over it. Below are a section that slides sideways through the rooms, suites with prices, a full-screen view and a booking form. Similar to immersive scroll-driven property and hotel landing pages.">
 <meta name="description" content="Orrane, a hotel of glass suites above the city. Scroll to rise from the street, through the glass and into a suite with its own pool.">
 <meta name="theme-color" content="#2a1115">
+<!-- the light film comes first, and the fonts do not hold the page up -->
+<link rel="preload" as="fetch" href="media/film-first.mp4" crossorigin fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,500;125,600&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,500;125,600&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,500;125,600&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&display=swap"></noscript>
 <style>
 :root{
   --wine:#2a1115;      /* dark ground */
@@ -264,7 +267,8 @@ footer .big{font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:
 {
 /* ── Everything you are likely to change ───────────────────────────── */
 const SITE = {
-  film:  { src: 'media/film.mp4', small: 'media/film-small.mp4',
+  /* first: a light copy that starts at once. src (computers) or small (phones) takes over when it has arrived. */
+  film:  { first: 'media/film-first.mp4', src: 'media/film.mp4', small: 'media/film-small.mp4',
            /* On a tall phone screen only a slice of the film fits. These pairs say which slice: [part of the film, 0 left … 1 right]. */
            focus: [[0, .3], [.13, .27], [.33, .24], [.48, .5], [.62, .46], [.76, .26], [1, .62]] },
   /* Photo slots. A slot left empty shows a still from the film instead. */
@@ -284,7 +288,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const ease = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const film = $('#film'), stage = $('#stage'), video = $('#video'), poster = $('#poster'), title = $('#title');
+const film = $('#film'), stage = $('#stage'), poster = $('#poster'), title = $('#title');
+let video = $('#video');
 const big = $('#big'), under = $('#under'), marks = $('#marks'), space = $('#run');
 
 $('#list').innerHTML = SITE.suites.map((s, i) => `<li><a href="#book" data-i="${i}"><img data-photo="${s.photo}" data-still="${s.still}" alt=""><b>${s.name}</b><span>${s.about}</span><strong>${s.price}</strong></a></li>`).join('');
@@ -404,8 +409,9 @@ if (!still && matchMedia('(hover:hover) and (min-width:821px)').matches) {
   root.addEventListener('pointerleave', () => { ring.style.opacity = 0; tx = ty = 0; kick(); });
 }
 
-async function loadFilm() {
-  const src = innerWidth < 820 || navigator.connection?.saveData ? SITE.film.small : SITE.film.src;
+const nap = ms => new Promise(r => setTimeout(r, ms));
+const open = (v, url) => new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('film would not decode')); v.preload = 'auto'; v.src = url; });
+async function fetchFilm(src, bar) {
   const res = await fetch(src);
   if (!res.ok) throw new Error('film ' + res.status);
   const total = +res.headers.get('content-length') || 9e6, parts = [], reader = res.body.getReader();
@@ -413,20 +419,61 @@ async function loadFilm() {
     const { done, value } = await reader.read();
     if (done) break;
     parts.push(value); got += value.length;
-    stage.style.setProperty('--l', clamp(got / total, 0, .97).toFixed(3));
+    if (bar) stage.style.setProperty('--l', clamp(got / total, 0, .97).toFixed(3));
   }
-  const url = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
-  await new Promise((ok, no) => { video.onloadeddata = ok; video.onerror = () => no(new Error('film would not decode')); video.preload = 'auto'; video.src = url; });
-  if (!still) await Promise.all(decks.map(v => new Promise(ok => { v.onloadeddata = ok; v.onerror = () => { able = false; ok(); }; v.preload = 'auto'; v.src = url; })));
-  if (!still) { ready = true; paint(); if (video.seeking) await new Promise(r => video.addEventListener('seeked', r, { once: true })); stage.classList.add('ready'); }
-  else stage.style.setProperty('--l', 0);
-  return url;
+  return URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+}
+async function startFilm(url) {
+  await open(video, url);
+  await Promise.all(decks.map(v => open(v, url).catch(() => { able = false; })));
+  ready = true; paint();
+  if (video.seeking) await new Promise(r => video.addEventListener('seeked', r, { once: true }));
+  stage.classList.add('ready');
+}
+/* Swap the light copy for the sharp one, one player at a time and always behind the one on screen, so nothing blinks */
+async function sharpen(url) {
+  const v = document.createElement('video');
+  v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true');
+  video.before(v);
+  try { await open(v, url); } catch (e) { v.remove(); throw e; }
+  await v.play().then(() => v.pause()).catch(() => {});             // lets iPhones paint it
+  v.currentTime = video.currentTime;
+  await new Promise(r => v.addEventListener('seeked', r, { once: true }));
+  const old = video;
+  v.style.cssText = old.style.cssText; v.addEventListener('seeked', kick);
+  video = v; kick(); wake();
+  await nap(120);
+  old.remove(); v.id = 'video';
+  for (let i = 0; i < 2; i++) {
+    while (busy) await nap(50);
+    busy = true;
+    try { await open(decks[1 - deck], url); } finally { busy = false; }
+    const n = next; next = null;
+    if (part && n) cut(n);
+    else if (part && !i) cut(part, clamp(decks[deck].currentTime / decks[deck].duration + (held ? 0 : .012 * part.rate), 0, .99));
+    else if (!i) { deck = 1 - deck; await nap(500); }
+  }
+}
+async function loadFilm() {
+  if (still) return $$('img[data-photo]').every(img => SITE.photos[img.dataset.photo]) ? '' : fetchFilm(SITE.film.first);
+  const full = innerWidth < 820 || navigator.connection?.saveData ? SITE.film.small : SITE.film.src;
+  let light = '';
+  try { light = await fetchFilm(SITE.film.first, true); await startFilm(light); }
+  catch (e) { console.warn('The light film did not load, waiting for the sharp one.', e); light = ''; }
+  if (!light) { const url = await fetchFilm(full, true); await startFilm(url); return url; }
+  try { const url = await fetchFilm(full); await sharpen(url); return url; }
+  catch (e) { console.warn('The sharp film did not load, so the light one stays.', e); return light; }
 }
 /* iPhones only paint seeks after the video has been played once by a touch */
-addEventListener('touchstart', () => {
+function wake() {
+  removeEventListener('touchstart', touched);
+  addEventListener('touchstart', touched, { once: true, passive: true });
+}
+function touched() {
   video.play().then(() => video.pause()).catch(() => {});
   if (!able && !still) Promise.all(decks.map(v => v.play().then(() => v.pause()))).then(() => { able = true; kick(); }).catch(() => {});
-}, { once: true, passive: true });
+}
+wake();
 
 /* Fill the photo slots: your photo if there is one, otherwise a still from the film */
 async function fillPhotos(url) {
@@ -441,13 +488,15 @@ async function fillPhotos(url) {
   };
   for (const img of $$('img[data-photo]')) {
     const own = SITE.photos[img.dataset.photo];
-    if (own) { img.src = own; continue; }
+    if (own) { if (!img.src) img.src = own; continue; }
     if (!url) { if (poster.naturalWidth) img.src = poster.src; continue; }
     const at = img.dataset.still;
     img.src = cache[at] ??= await grab(+at);
   }
 }
-for (const img of $$('img[data-photo]')) { const own = SITE.photos[img.dataset.photo]; if (own) img.src = own; }
+/* the pictures further down wait until someone scrolls, so the films get the whole connection first */
+function showPhotos() { for (const img of $$('img[data-photo]')) { const own = SITE.photos[img.dataset.photo]; if (own && !img.src) img.src = own; } }
+still || scrollY > 10 ? showPhotos() : addEventListener('scroll', showPhotos, { once: true, passive: true });
 loadFilm().then(fillPhotos).catch(err => { console.warn('The film did not load, so the still image stays.', err); stage.style.setProperty('--l', 0); fillPhotos(''); });
 
 /* ── Sideways section, sliding words and the opening view ──────────── */
@@ -487,7 +536,7 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 const watch = new ResizeObserver(measure); watch.observe(rail); watch.observe(stage);
-document.fonts?.ready.then(measure);
+document.fonts?.ready.then(measure); document.fonts?.addEventListener('loadingdone', measure);
 measure(); paint();
 
 /* ── Suites, cue, booking ──────────────────────────────────────────── */
