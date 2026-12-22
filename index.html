@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrane hotel</title>
+<meta name="claude:search" content="A cinematic website for Orrane, a fictional luxury hotel of glass suites above a city. It opens on one short photoreal video that plays by itself and then follows your scroll: along a palm-lined street at golden hour, up the face of a glass tower, through sliding glass doors and into a living room beside an infinity pool. It stays full screen with no text over it. Below are a section that slides sideways through the rooms, suites with prices, a full-screen view and a booking form. Similar to immersive scroll-driven property and hotel landing pages.">
+<meta name="description" content="Orrane, a hotel of glass suites above the city. Scroll to rise from the street, through the glass and into a suite with its own pool.">
+<meta name="theme-color" content="#2a1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,500;125,600&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&display=swap">
+<style>
+:root{
+  --wine:#2a1115;      /* dark ground */
+  --stone:#e6e3e1;     /* light ground */
+  --ink:#22100f;
+  --glow:#f0b795;      /* lamplight: buttons and key figures */
+  --soft:rgba(246,238,234,.74);
+  --quiet:#6d5b58;
+  --wide:'Archivo','Arial Black',Arial,sans-serif;
+  --body:'Archivo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --slant:'Newsreader',Georgia,'Times New Roman',serif;
+  --gut:max(3.6vw,18px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--wine)}
+body{margin:0;background:var(--wine);color:#f6eeea;font:400 17px/1.55 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--glow);outline-offset:4px}
+.skip{position:fixed;z-index:50;left:16px;top:-90px;background:#fff;color:var(--ink);padding:12px 18px;border-radius:99px}
+.skip:focus{top:16px}
+
+h1,h2{font-family:var(--wide);font-stretch:125%;font-weight:600;text-transform:uppercase;line-height:.95;letter-spacing:-.025em}
+h2{font-size:clamp(32px,5.3vw,88px);text-wrap:balance}
+h2 em{display:block;font:italic 300 1.12em/1 var(--slant);letter-spacing:-.02em;text-transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;background:var(--glow);color:var(--ink);font-weight:500;white-space:nowrap;transition:background .2s}
+.btn:hover{background:#ffd3b8}
+.light{background:var(--stone);color:var(--ink);color-scheme:light}
+.light .btn{background:var(--ink);color:#fff}
+.light .btn:hover{background:#4a2321}
+.band{padding:clamp(72px,10vw,168px) var(--gut)}
+
+/* Film: full screen, driven by the scroll, playing by itself whenever the scroll rests */
+#film{position:relative;background:var(--wine)}
+.stage{position:relative;z-index:2;height:100vh;height:100svh;overflow:hidden}
+.on .stage{position:sticky;top:0}
+.on #run{height:540vh;height:540svh}
+.frame{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#59606f,#c98f74 62%,#3a1d1c)}
+.frame video,.frame .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.frame .poster{transition:opacity .5s}
+.ready .poster{opacity:0}
+/* the film playing by itself */
+#live{position:absolute;inset:0;opacity:0;transition:opacity .45s;will-change:transform}
+.playing #live{opacity:1}
+#live video{opacity:0}
+#live video.on{opacity:1}
+#live video.top{z-index:1;transition:opacity .7s}
+#toggle{position:absolute;z-index:2;left:calc(var(--gut) + 14px);top:calc(clamp(76px,11vh,104px) + 14px);width:44px;height:44px;border-radius:50%;background:rgba(28,10,12,.45);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.ready #toggle{opacity:1;visibility:visible}
+#toggle:hover{background:rgba(28,10,12,.75)}
+#toggle::before{content:'';width:12px;height:14px;background:linear-gradient(90deg,#fff 4px,transparent 4px 8px,#fff 8px)}
+#toggle.held::before{background:#fff;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,10,12,.42),transparent 20%,transparent 52%,rgba(28,10,12,.6))}
+.marks{position:absolute;inset:clamp(76px,11vh,104px) var(--gut) clamp(18px,3vh,30px);opacity:.75;
+  --m:linear-gradient(#fff,#fff);background:var(--m) 0 0/18px 1px,var(--m) 0 0/1px 18px,var(--m) 100% 0/18px 1px,var(--m) 100% 0/1px 18px,var(--m) 0 100%/18px 1px,var(--m) 0 100%/1px 18px,var(--m) 100% 100%/18px 1px,var(--m) 100% 100%/1px 18px;background-repeat:no-repeat}
+header{position:absolute;z-index:4;inset:0 0 auto;padding:20px var(--gut);display:flex;align-items:center;gap:44px}
+.name{font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:21px;letter-spacing:-.02em;text-transform:uppercase}
+header nav{display:flex;gap:28px;font-size:15px}
+header nav a{padding:12px 0;border-bottom:1px solid transparent}
+header nav a:hover{border-color:currentColor}
+header .btn{min-height:44px;padding:0 22px;font-size:15px;margin-left:auto}
+.title{position:absolute;left:calc(var(--gut) + 18px);right:calc(var(--gut) + 18px);bottom:clamp(40px,6.4vh,64px)}
+h1{font-size:16.5vw;line-height:.78;letter-spacing:-.055em;margin-left:-.05em;white-space:nowrap;text-shadow:0 4px 60px rgba(28,10,12,.35);transform-origin:50% -24vh;will-change:transform,opacity}
+.title div{display:flex;justify-content:space-between;align-items:center;gap:16px 40px;margin-top:clamp(20px,3.6vh,40px)}
+.title p{font:italic 300 clamp(24px,2.5vw,42px)/1.1 var(--slant)}
+.cue{display:flex;align-items:center;gap:14px;min-height:44px}
+.cue i{width:46px;height:1px;background:currentColor;transform-origin:0 50%;animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:scaleX(.35)}50%{transform:scaleX(1)}}
+.load{position:absolute;z-index:3;left:0;bottom:0;height:3px;width:100%;transform:scaleX(var(--l,0));transform-origin:0 50%;background:var(--glow);transition:transform .25s,opacity .6s}
+.ready .load{opacity:0}
+img[data-photo]:not([src]){background:linear-gradient(#7c7d8b,#cf9c80 64%,#5c2f2b);color:transparent}
+
+/* Sliding words */
+.words{overflow:hidden;padding:clamp(36px,5vw,76px) 0;border-top:1px solid rgba(246,238,234,.16)}
+.words p{display:flex;align-items:center;gap:.36em;width:max-content;font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:clamp(54px,10.4vw,176px);line-height:.9;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;will-change:transform}
+.words span:nth-child(4n+3){color:transparent;-webkit-text-stroke:1.5px #f6eeea}
+.words i{flex:none;width:.2em;height:.2em;border-radius:50%;background:var(--glow)}
+
+/* Sideways */
+#inside{position:relative}
+.rail{position:relative;display:flex;align-items:center;gap:clamp(28px,7vw,120px);padding:72px var(--gut);overflow-x:auto}
+.rail>*{flex:none}
+.lead{width:min(84vw,640px)}
+.lead p{margin-top:26px;max-width:34ch;color:var(--quiet)}
+.shot{display:flex;align-items:flex-end;gap:clamp(20px,2.6vw,44px)}
+.pic{flex:none;overflow:hidden;border-radius:6px;background:#b9aca6;width:min(52vw,96svh);height:min(66svh,38vw)}
+.pic.tall{width:min(30vw,54svh);height:min(74svh,44vw)}
+.on .pic{will-change:transform}
+.pic img{width:100%;height:100%;object-fit:cover}
+.on .pic img{transform:translateX(calc(var(--o,0)*-7%)) scale(1.16)}
+.shot figcaption{width:270px}
+.shot small{display:block;font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:clamp(76px,8vw,136px);line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.2px rgba(34,16,15,.42)}
+.shot b{display:block;margin:22px 0 10px;font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:clamp(20px,1.8vw,28px);line-height:1.05;letter-spacing:-.02em;text-transform:uppercase}
+.shot span{color:var(--quiet)}
+.last{width:min(84vw,520px)}
+.last .btn{margin-top:30px}
+.on #inside{height:var(--h,400vh)}
+.on #inside .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.on .rail{height:100%;width:max-content;padding-block:0;overflow:visible;will-change:transform;transform:translate3d(var(--mx,0),0,0)}
+
+/* Suites */
+.suites{margin-top:clamp(36px,5vw,80px);list-style:none;position:relative}
+.suites a{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:4px 3vw;align-items:center;padding:clamp(18px,2.2vw,36px) 0;border-top:1px solid rgba(246,238,234,.2);transition:padding .3s,color .2s}
+.suites li:last-child a{border-bottom:1px solid rgba(246,238,234,.2)}
+.suites b{font-family:var(--wide);font-stretch:125%;font-weight:500;font-size:clamp(24px,3.5vw,58px);line-height:1;letter-spacing:-.035em}
+.suites span{color:var(--soft)}
+.suites strong{font-weight:500}
+.suites img{display:none}
+@media (hover:hover) and (min-width:900px){
+  .suites a:hover,.suites a:focus-visible{padding-left:2vw;color:var(--glow)}
+  .peek{position:fixed;z-index:20;left:0;top:0;width:clamp(260px,24vw,400px);aspect-ratio:4/3;object-fit:cover;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .25s}
+  .peek.show{opacity:1}
+}
+@media not all and (hover:hover) and (min-width:900px){.peek{display:none}}
+
+/* View */
+#view{position:relative;background:var(--wine)}
+.on #view{height:240vh}
+.wide{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:end start}
+.on .wide{position:sticky;top:0}
+.wide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:22% 50%}
+.on .wide img{clip-path:inset(calc((1 - var(--g,1))*14%) calc((1 - var(--g,1))*37%) round calc((1 - var(--g,1))*18px));transform:scale(calc(1.14 - .14*var(--g,1)))}
+.wide::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,10,12,.8),transparent 58%);opacity:var(--g,1)}
+.wide div{position:relative;z-index:1;padding:0 var(--gut) clamp(40px,8vh,96px);opacity:var(--c,1)}
+.wide p{margin-top:20px;max-width:40ch;color:#f6eeea}
+
+/* Booking */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 7vw;align-items:start}
+.book>div p{margin-top:24px;max-width:38ch;color:var(--quiet)}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 24px}
+label{display:grid;gap:4px;font-size:15px;color:var(--quiet)}
+input,select{width:100%;min-height:50px;padding:6px 0;font-size:19px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(34,16,15,.4);border-radius:0}
+input:focus,select:focus{outline:none;border-bottom:2px solid var(--ink)}
+.all{grid-column:1/-1}
+form .btn{justify-self:start;margin-top:10px}
+#msg{min-height:1.6em}
+
+footer{padding:clamp(48px,6vw,96px) var(--gut) 28px;overflow:hidden}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;color:var(--soft);font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 28px}
+footer nav a{padding:10px 0}
+.ring{position:fixed;z-index:30;left:-22px;top:-22px;width:44px;height:44px;border:1px solid #fff;border-radius:50%;mix-blend-mode:difference;pointer-events:none;opacity:0;transition:opacity .3s}
+.ring::after{content:'';position:absolute;inset:0;margin:auto;width:4px;height:4px;border-radius:50%;background:#fff}
+footer .big{font-family:var(--wide);font-stretch:125%;font-weight:600;font-size:17.4vw;line-height:.8;letter-spacing:-.055em;text-transform:uppercase;margin:0 0 clamp(28px,4vw,60px) -.05em;white-space:nowrap;color:var(--glow)}
+
+@media (max-width:820px){
+  header nav,.ring{display:none}
+  .title div{flex-wrap:wrap}
+  .title{left:calc(var(--gut) + 10px);right:calc(var(--gut) + 10px)}
+  h1{font-size:16.2vw}
+  .on #run{height:460vh;height:460svh}
+  .book{grid-template-columns:minmax(0,1fr)}
+  .suites a{grid-template-columns:minmax(0,1fr) auto}
+  .suites img{display:block;grid-column:1/-1;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:12px}
+  .suites span{grid-column:1/-1}
+  .shot{flex-direction:column;align-items:flex-start}
+  .shot figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;width:min(80vw,54svh)}
+  .shot small{grid-row:1/3;font-size:64px}
+  .shot b{margin:0}
+  .pic{width:min(80vw,96svh);height:min(46svh,60vw)}
+  .pic.tall{width:min(70vw,44svh);height:min(54svh,92vw)}
+}
+@media (max-width:460px){form{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:520px){.marks{display:none}h1{font-size:15vh}.title{bottom:14px}}
+@media (prefers-reduced-motion:reduce){.ring{display:none}.cue i{animation:none}.btn,.suites a{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#inside">Skip the film</a>
+<main>
+<!-- Sample content: Orrane, its figures, suites, prices and all copy are placeholders. Replace them before launch. -->
+
+<section id="film" aria-label="Opening film: from the street up into a glass suite">
+  <div class="stage" id="stage">
+    <div class="frame" id="frame">
+      <video id="video" muted playsinline preload="none" aria-hidden="true"></video>
+      <img class="poster" id="poster" alt="" src="media/film-poster.jpg" fetchpriority="high" onerror="this.hidden=true">
+      <div id="live" aria-hidden="true"><video muted playsinline preload="none"></video><video muted playsinline preload="none"></video></div>
+      <div class="shade"></div>
+      <button id="toggle" aria-label="Pause the film"></button>
+      <div class="marks" id="marks"></div>
+      <div class="title" id="title">
+        <h1 id="big">Orrane</h1>
+        <div id="under"><p>A hotel above the city</p><button class="cue" id="cue">Scroll to go up <i></i></button></div>
+      </div>
+    </div>
+    <header>
+      <a class="name" href="#film">Orrane</a>
+      <nav aria-label="Primary"><a href="#inside">Inside</a><a href="#suites">Suites</a><a href="#view">The view</a></nav>
+      <a class="btn" href="#book">Book</a>
+    </header>
+    <div class="load" aria-hidden="true"></div>
+  </div>
+  <div id="run"></div>
+
+</section>
+
+<div class="words" aria-hidden="true"><p id="words"></p></div>
+
+<section class="light" id="inside" aria-label="Inside the hotel">
+  <div class="pin"><div class="rail" id="rail">
+    <div class="lead"><h2>Walk through <em>the rooms.</em></h2><p>Walnut, marble and low light, arranged so that nothing competes with the window.</p></div>
+    <figure class="shot"><div class="pic"><img data-photo="living" data-still=".98" alt="A living room with cream sofas, a walnut wall and a lit fireplace"></div><figcaption><small aria-hidden="true">1</small><b>Living room</b><span>Cream sofas, a walnut wall and a fire that is already lit.</span></figcaption></figure>
+    <figure class="shot"><div class="pic tall"><img data-photo="pool" data-still=".94" alt="An infinity pool running along the living room, with the city beyond it at dusk"></div><figcaption><small aria-hidden="true">2</small><b>Your pool</b><span>Warm enough at midnight, and nobody else has the key.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img data-photo="glass" data-still=".65" alt="Tall glass doors sliding open onto the living room and pool"></div><figcaption><small aria-hidden="true">3</small><b>Terrace</b><span>Breakfast outside, with the doors still open behind you.</span></figcaption></figure>
+    <figure class="shot"><div class="pic tall"><img data-photo="tower" data-still=".4" alt="The tower of dark glass and pale stone at sunset, seen from the air"></div><figcaption><small aria-hidden="true">4</small><b>The tower</b><span>Dark glass and pale stone, with the lights coming on.</span></figcaption></figure>
+    <div class="last"><h2>Pick <em>your floor.</em></h2><a class="btn" href="#suites">See the suites</a></div>
+  </div></div>
+</section>
+
+<section class="band" id="suites">
+  <h2>Four ways <em>to stay.</em></h2>
+  <ul class="suites" id="list"></ul>
+  <img class="peek" id="peek" alt="">
+</section>
+
+<section id="view">
+  <div class="wide" id="wide">
+    <img data-photo="view" data-still=".24" alt="The tower at sunset, with the palm-lined avenue running toward the sun">
+    <div><h2>The sun goes down <em>at your window.</em></h2><p>Be upstairs by six. The avenue turns gold first, then the towers light up one by one.</p></div>
+  </div>
+</section>
+
+<section class="band light" id="book">
+  <div class="book">
+    <div><h2>Book <em>your stay.</em></h2><p>Send your dates and we will reply within a day with what is free and on which floor.</p></div>
+    <form id="form" novalidate>
+      <label>Arrive<input id="arrive" name="arrive" type="date"></label>
+      <label>Leave<input id="leave" name="leave" type="date"></label>
+      <label>Guests<select id="guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <label>Suite<select id="suite" name="suite"></select></label>
+      <label class="all">Email<input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <button class="btn all" type="submit">Ask for these dates</button>
+      <p class="all" id="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+<div class="ring" id="ring" aria-hidden="true"></div>
+
+<footer>
+  <p class="big" aria-hidden="true">Orrane</p>
+  <div class="row"><nav aria-label="Footer"><a href="#film">The film</a><a href="#inside">Inside</a><a href="#suites">Suites</a><a href="#view">The view</a><a href="#book">Book</a></nav><span>Sample hotel. Names, figures and prices are examples.</span></div>
+</footer>
+
+<script>
+{
+/* ── Everything you are likely to change ───────────────────────────── */
+const SITE = {
+  film:  { src: 'media/film.mp4', small: 'media/film-small.mp4',
+           /* On a tall phone screen only a slice of the film fits. These pairs say which slice: [part of the film, 0 left … 1 right]. */
+           focus: [[0, .3], [.13, .27], [.33, .24], [.48, .5], [.62, .46], [.76, .26], [1, .62]] },
+  /* Photo slots. A slot left empty shows a still from the film instead. */
+  photos: { living: 'media/living.jpg', pool: 'media/pool.jpg', glass: 'media/glass.jpg', tower: 'media/tower.jpg', view: 'media/view.jpg',
+            s1: 'media/suite-1.jpg', s2: 'media/suite-2.jpg', s3: 'media/suite-3.jpg', s4: 'media/suite-4.jpg' },
+  words: ['Glass', 'Marble', 'Walnut', 'Water', 'Skyline', 'Firelight'],
+  suites: [
+    { name: 'City Suite',    about: '54 m², one glass wall',         price: 'from $620',   photo: 's1', still: 0.86 },
+    { name: 'Corner Suite',  about: '78 m², glass on two sides',     price: 'from $940',   photo: 's2', still: 0.72 },
+    { name: 'Terrace Suite', about: '96 m², with its own terrace',   price: 'from $1,350', photo: 's3', still: 0.58 },
+    { name: 'The Penthouse', about: '240 m², glass all the way round', price: 'from $4,800', photo: 's4', still: 0.47 }
+  ],
+  formEndpoint: ''
+};
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+const ease = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const film = $('#film'), stage = $('#stage'), video = $('#video'), poster = $('#poster'), title = $('#title');
+const big = $('#big'), under = $('#under'), marks = $('#marks'), space = $('#run');
+
+$('#list').innerHTML = SITE.suites.map((s, i) => `<li><a href="#book" data-i="${i}"><img data-photo="${s.photo}" data-still="${s.still}" alt=""><b>${s.name}</b><span>${s.about}</span><strong>${s.price}</strong></a></li>`).join('');
+$('#suite').innerHTML = SITE.suites.map(s => `<option>${s.name}</option>`).join('');
+$('#words').innerHTML = [...SITE.words, ...SITE.words].map(w => `<span>${w}</span><i></i>`).join('');
+if (!still) root.classList.add('on');
+
+/* ── The film: scroll position is the playhead ───────────────────────
+   It plays by itself at the opening. Scrolling takes over and moves through it.
+   Whenever the scroll rests, the film carries on slowly from that moment. */
+let vh = 1, vw = 1, run = 1, end = 1, target = 0, pos = 0, prev = 0, raf = 0, ready = false, rest = null, resting = 0;
+let tx = 0, ty = 0, px = 0, py = 0;                     // pointer, and its slow follower
+function layout() { vh = stage.offsetHeight; vw = root.clientWidth; run = space.offsetHeight; end = Math.max(1, run - vh * .6); }
+const mix = (a, b, k) => a + (b - a) * k;
+function slice(F, p) {
+  const n = Math.max(1, F.findIndex(k => k[0] >= p)), [a, x] = F[n - 1], [b, y] = F[n];
+  return mix(x, y, ease(p, a, b));
+}
+function paint() {
+  const open = clamp(pos / end), x = slice(SITE.film.focus, open);
+  /* the name flies past the camera */
+  const fly = clamp(open / .15);
+  big.style.transform = `translate(${(px * 16).toFixed(1)}px,${(py * 9).toFixed(1)}px) scale(${(1 + 2.4 * fly * fly).toFixed(4)})`;
+  big.style.opacity = (1 - ease(open, .055, .135)).toFixed(3);
+  under.style.opacity = (1 - ease(open, .005, .05)).toFixed(3);
+  title.inert = open > .04;
+  title.style.visibility = open > .15 ? 'hidden' : '';
+  marks.style.opacity = (.75 * (1 - ease(open, .02, .12))).toFixed(3);
+  play(open < .012 ? whole : rest);
+  /* the picture sits a little behind the screen and leans with the pointer */
+  video.style.transform = poster.style.transform = live.style.transform = `translate(${(px * -1.1).toFixed(3)}%,${(py * -1.1).toFixed(3)}%) scale(1.03)`;
+  video.style.objectPosition = poster.style.objectPosition = (x * 100).toFixed(2) + '% 50%';
+  if (ready) {
+    const want = open * Math.max(0, video.duration - .04);
+    if (!video.seeking && Math.abs(video.currentTime - want) > .012) video.currentTime = want;
+  }
+}
+
+/* ── The film playing by itself ──────────────────────────────────────
+   Two copies take turns, so each cut and each loop is a soft crossfade. */
+const live = $('#live'), decks = $$('#live video'), toggle = $('#toggle');
+const whole = { from: 0, to: 1, loop: 0, rate: 1 };
+let part = null, deck = 0, busy = false, next = null, held = false, able = !still, seen = true, loop = 0, wait = 0;
+function play(clip) {
+  if (!ready || !able) clip = null;
+  if (clip === part) return;
+  part = clip;
+  clearTimeout(wait);
+  if (clip) { cut(clip); return; }
+  stage.classList.remove('playing'); next = null;
+  wait = setTimeout(() => decks.forEach(v => v.pause()), 500);
+}
+/* the scroll has stopped: carry on from here, then drift back to here */
+function pause() {
+  const p = clamp(target / end);
+  rest = p > .74 ? { from: Math.min(p, .9), to: 1, loop: .77, rate: .5 } : { from: p, to: p + .3, loop: p, rate: .6 };
+  kick();
+}
+async function cut(clip, at = clip.from) {
+  if (busy) { next = clip; return; }
+  busy = true;
+  const v = decks[1 - deck], old = decks[deck], to = at * v.duration;
+  if (Math.abs(v.currentTime - to) > .01) { v.currentTime = to; await new Promise(r => v.addEventListener('seeked', r, { once: true })); }
+  v.clip = clip; v.playbackRate = clip.rate;
+  try { if (!held && seen) await v.play(); }
+  catch (e) { if (e.name === 'NotAllowedError') { able = false; part = null; stage.classList.remove('playing'); } busy = false; kick(); return; }
+  const cold = !stage.classList.contains('playing');
+  old.classList.remove('top'); v.classList.toggle('top', !cold); v.offsetWidth; v.classList.add('on');
+  deck = 1 - deck;
+  if (part) stage.classList.add('playing');
+  if (!loop) loop = requestAnimationFrame(follow);
+  await new Promise(r => setTimeout(r, cold ? 60 : 740));
+  old.classList.remove('on'); old.pause(); v.classList.remove('top');
+  busy = false;
+  if (!part) v.pause();
+  else if (next !== null) { const n = next; next = null; cut(n); }
+}
+function follow() {
+  loop = 0;
+  if (!part || !seen) return;
+  const v = decks[deck], c = v.clip, p = clamp(v.currentTime / v.duration);
+  v.style.objectPosition = (slice(SITE.film.focus, p) * 100).toFixed(2) + '% 50%';
+  if (!busy && !held && (c.to * v.duration - v.currentTime) / c.rate < .85) cut(c, c.loop);
+  loop = requestAnimationFrame(follow);
+}
+toggle.addEventListener('click', () => {
+  held = !held;
+  toggle.classList.toggle('held', held); toggle.setAttribute('aria-label', held ? 'Play the film' : 'Pause the film');
+  held ? decks.forEach(v => v.pause()) : decks[deck].play().catch(() => {});
+});
+new IntersectionObserver(([e]) => {
+  seen = e.isIntersecting;
+  if (!part) return;
+  if (!seen) decks.forEach(v => v.pause());
+  else { if (!held) decks[deck].play().catch(() => {}); if (!loop) loop = requestAnimationFrame(follow); }
+}).observe(stage);
+
+function tick(now) {
+  raf = 0;
+  const dt = Math.min(64, prev ? now - prev : 16), k = 1 - Math.exp(-dt / 110), j = 1 - Math.exp(-dt / 260); prev = now;
+  pos += (target - pos) * k; px += (tx - px) * j; py += (ty - py) * j;
+  if (Math.abs(target - pos) < .4) pos = target;
+  const calm = Math.abs(tx - px) + Math.abs(ty - py) < .002;
+  if (calm) { px = tx; py = ty; }
+  paint();
+  if (pos !== target || !calm) kick(); else prev = 0;
+}
+function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+video.addEventListener('seeked', kick);
+if (!still && matchMedia('(hover:hover) and (min-width:821px)').matches) {
+  const ring = $('#ring');
+  addEventListener('pointermove', e => {
+    ring.style.opacity = 1;
+    ring.style.transform = `translate(${e.clientX}px,${e.clientY}px) scale(${e.target.closest?.('a,button,input,select') ? 1.5 : 1})`;
+    if (film.getBoundingClientRect().bottom > 0) { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; kick(); }
+  }, { passive: true });
+  root.addEventListener('pointerleave', () => { ring.style.opacity = 0; tx = ty = 0; kick(); });
+}
+
+async function loadFilm() {
+  const src = innerWidth < 820 || navigator.connection?.saveData ? SITE.film.small : SITE.film.src;
+  const res = await fetch(src);
+  if (!res.ok) throw new Error('film ' + res.status);
+  const total = +res.headers.get('content-length') || 9e6, parts = [], reader = res.body.getReader();
+  for (let got = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    stage.style.setProperty('--l', clamp(got / total, 0, .97).toFixed(3));
+  }
+  const url = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+  await new Promise((ok, no) => { video.onloadeddata = ok; video.onerror = () => no(new Error('film would not decode')); video.preload = 'auto'; video.src = url; });
+  if (!still) await Promise.all(decks.map(v => new Promise(ok => { v.onloadeddata = ok; v.onerror = () => { able = false; ok(); }; v.preload = 'auto'; v.src = url; })));
+  if (!still) { ready = true; paint(); if (video.seeking) await new Promise(r => video.addEventListener('seeked', r, { once: true })); stage.classList.add('ready'); }
+  else stage.style.setProperty('--l', 0);
+  return url;
+}
+/* iPhones only paint seeks after the video has been played once by a touch */
+addEventListener('touchstart', () => {
+  video.play().then(() => video.pause()).catch(() => {});
+  if (!able && !still) Promise.all(decks.map(v => v.play().then(() => v.pause()))).then(() => { able = true; kick(); }).catch(() => {});
+}, { once: true, passive: true });
+
+/* Fill the photo slots: your photo if there is one, otherwise a still from the film */
+async function fillPhotos(url) {
+  const cache = {}, v = document.createElement('video');
+  const grab = async at => {
+    if (!v.src) { v.muted = true; v.preload = 'auto'; v.src = url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); }
+    v.currentTime = at * Math.max(0, v.duration - .04) + .001;
+    await new Promise(r => v.onseeked = r);
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    return URL.createObjectURL(await new Promise(r => c.toBlob(r, 'image/jpeg', .88)));
+  };
+  for (const img of $$('img[data-photo]')) {
+    const own = SITE.photos[img.dataset.photo];
+    if (own) { img.src = own; continue; }
+    if (!url) { if (poster.naturalWidth) img.src = poster.src; continue; }
+    const at = img.dataset.still;
+    img.src = cache[at] ??= await grab(+at);
+  }
+}
+for (const img of $$('img[data-photo]')) { const own = SITE.photos[img.dataset.photo]; if (own) img.src = own; }
+loadFilm().then(fillPhotos).catch(err => { console.warn('The film did not load, so the still image stays.', err); stage.style.setProperty('--l', 0); fillPhotos(''); });
+
+/* ── Sideways section, sliding words and the opening view ──────────── */
+const inside = $('#inside'), rail = $('#rail'), view = $('#view'), wide = $('#wide'), words = $('#words'), pics = $$('.pic');
+let over = 0, spots = [];
+function measure() {
+  if (still) return;
+  layout();
+  over = Math.max(0, rail.scrollWidth - vw);
+  spots = pics.map(el => ({ el, c: el.offsetLeft + el.offsetWidth / 2 }));
+  inside.style.setProperty('--h', vh + over * 1.1 + 'px');
+  onScroll();
+}
+function onScroll() {
+  if (still) return;
+  const to = clamp(-film.getBoundingClientRect().top, 0, film.offsetHeight - vh);
+  if (to !== target) {
+    target = to;
+    if (to < end || !rest || rest.from < .74) { rest = null; clearTimeout(resting); resting = setTimeout(pause, 420); }   // past the end it just keeps playing
+  }
+  kick();
+  const m = words.parentElement.getBoundingClientRect();
+  if (m.bottom > 0 && m.top < vh) words.style.transform = `translateX(${(-(vh - m.top) / (vh + m.height) * vw * .9 - vw * .04).toFixed(1)}px)`;
+  const r = inside.getBoundingClientRect();
+  if (r.bottom > 0 && r.top < vh) {
+    const x = -clamp(-r.top / Math.max(1, r.height - vh)) * over;
+    rail.style.setProperty('--mx', x.toFixed(1) + 'px');
+    for (const { el, c } of spots) {
+      const o = clamp((c + x - vw / 2) / vw, -1.2, 1.2);
+      el.style.setProperty('--o', o.toFixed(4));
+      el.style.transform = `perspective(1300px) translateY(${(vw > 820 ? o * 7 : Math.abs(o) * -4).toFixed(2)}vh) rotateY(${(o * -20).toFixed(2)}deg) rotate(${(o * 2.6).toFixed(2)}deg)`;
+    }
+  }
+  const w = view.getBoundingClientRect(), g = clamp((vh * .5 - w.top) / Math.max(1, vh * .5 + w.height - vh));
+  wide.style.setProperty('--g', ease(g, .1, .74).toFixed(4));
+  wide.style.setProperty('--c', ease(g, .68, .86).toFixed(3));
+}
+addEventListener('scroll', onScroll, { passive: true });
+const watch = new ResizeObserver(measure); watch.observe(rail); watch.observe(stage);
+document.fonts?.ready.then(measure);
+measure(); paint();
+
+/* ── Suites, cue, booking ──────────────────────────────────────────── */
+const list = $('#list'), peek = $('#peek');
+list.addEventListener('pointermove', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  const src = a.querySelector('img').src; if (src && peek.src !== src) peek.src = src;
+  peek.style.transform = `translate(${Math.min(e.clientX + 28, innerWidth - peek.offsetWidth - 20)}px,${clamp(e.clientY - peek.offsetHeight / 2, 16, innerHeight - peek.offsetHeight - 16)}px)`;
+  peek.classList.toggle('show', !!src);
+});
+list.addEventListener('pointerleave', () => peek.classList.remove('show'));
+addEventListener('scroll', () => peek.classList.remove('show'), { passive: true });
+list.addEventListener('click', e => { const a = e.target.closest('a'); if (a) $('#suite').selectedIndex = +a.dataset.i; });
+$('#cue').addEventListener('click', () => scrollTo({ top: film.offsetTop + end * .4, behavior: 'smooth' }));
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#arrive').value, l = $('#leave').value, msg = $('#msg');
+  if (!a || !l || !/^\S+@\S+\.\S+$/.test($('#email').value.trim())) { msg.textContent = 'Add both dates and an email so we can reply.'; return; }
+  if (l <= a) { msg.textContent = 'The leaving date needs to be after the arrival date.'; return; }
+  if (!SITE.formEndpoint) { msg.textContent = 'This preview is not connected to a booking inbox yet.'; return; }
+  msg.textContent = 'Sending…';
+  try {
+    const r = await fetch(SITE.formEndpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(e.target) });
+    msg.textContent = r.ok ? 'Thank you. We will reply within a day.' : 'That did not send. Please try again.';
+  } catch { msg.textContent = 'That did not send. Check your connection and try again.'; }
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
